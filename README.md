@@ -1,57 +1,45 @@
-# Sample Hardhat 3 Beta Project (`mocha` and `ethers`)
+This project implements a full local ERC-20 dApp using Hardhat, OpenZeppelin, and a React (Vite) frontend.
 
-This project showcases a Hardhat 3 Beta project using `mocha` for tests and the `ethers` library for Ethereum interactions.
+Key goals of this project:
+- Learn real-world ERC-20 architecture (not tutorial shortcuts)
+- Separate read-only blockchain access from write/transaction logic
+- Keep ethers and ABI usage out of the UI layer
+- Understand the full ERC-20 lifecycle: deploy → mint → read → transfer → approve → allowance
 
-To learn more about the Hardhat 3 Beta, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3 Beta](https://hardhat.org/hardhat3-beta-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+Backend (Hardhat):
+- OpenZeppelin-based ERC-20 token (MyTokenOZ)
+- Local Hardhat network (chainId 31337)
+- Explicit minting via script (mint-my-token-oz.ts)
+- Verification scripts to confirm totalSupply and balances
+- Clean deploy + mint flow matching production patterns
 
-## Project Overview
+Frontend (React + Vite):
+- Minimal ABI stored centrally in tokenConfig.js
+- Read layer (lib/token.js) for:
+  - token metadata (name, symbol, decimals)
+  - formatted balance and total supply
+  - formatted allowance(owner, spender)
+- Write layer (lib/tokenWrite.js) for:
+  - transfer
+  - approve
+- UI orchestration in App.jsx with:
+  - connected wallet detection
+  - balance and supply display
+  - token transfer UI
+  - approve + allowance UI
+  - derived UI logic (hide approve when allowance is sufficient)
 
-This example project includes:
+This project intentionally mirrors real DeFi-style structure:
+- Provider-based reads
+- Signer-based writes
+- Minimal ABI usage
+- Explicit minting (no hidden supply)
+- Clear separation of responsibilities
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using `mocha` and ethers.js
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+Result:
+- Fully working ERC-20 dashboard
+- Tokens mint, transfer, approve, and display correctly
+- MetaMask integration validated across multiple accounts
+- Solid foundation for future projects (games, rewards, XP systems)
 
-## Usage
-
-### Running Tests
-
-To run all the tests in the project, execute the following command:
-
-```shell
-npx hardhat test
-```
-
-You can also selectively run the Solidity or `mocha` tests:
-
-```shell
-npx hardhat test solidity
-npx hardhat test mocha
-```
-
-### Make a deployment to Sepolia
-
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
-
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
-```
-
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
-
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
-
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+This commit serves as a reference checkpoint before starting the next project from scratch for repetition and mastery.
